@@ -22,7 +22,7 @@ namespace Core {
 			QueueTransition(std::make_unique<TLayer>(std::forward<TArgs>(args)...));
 		}
 	private:
-		QueueTransition(std::unique_ptr<Layer> toLayer);
+		void QueueTransition(std::unique_ptr<Layer> toLayer);
 	};
 
 }
