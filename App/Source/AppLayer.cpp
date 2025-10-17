@@ -1,12 +1,10 @@
 #include "AppLayer.h"
 
-#include <imgui.h>
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
+#include <imgui_impl_opengl3_loader.h>
 
 #include "Core/Application.h"
-#include "Core/Window.h"
-#include "GLFW/glfw3.h"
 
 
 AppLayer::AppLayer()
@@ -23,11 +21,10 @@ AppLayer::AppLayer()
     style.FontScaleDpi = main_scale;        // Set initial font scale. (using io.ConfigDpiScaleFonts=true makes this unnecessary. We leave both here for documentation purpose)
 
     const char* glsl_version = "#version 150";
-    GLFWwindow* window = Core::Application::Get().GetWindow()->GetHandle();
     // Setup Platform/Renderer backends
-    ImGui_ImplGlfw_InitForOpenGL(window, true);
+    ImGui_ImplGlfw_InitForOpenGL(Core::Application::Get().GetWindow()->GetHandle(), true);
 #ifdef __EMSCRIPTEN__
-    ImGui_ImplGlfw_InstallEmscriptenCallbacks(window, "#canvas");
+    ImGui_ImplGlfw_InstallEmscriptenCallbacks(Core::Application::Get().GetWindow()->GetHandle(), "#canvas");
 #endif
     ImGui_ImplOpenGL3_Init(glsl_version);
 
@@ -35,20 +32,39 @@ AppLayer::AppLayer()
 
 AppLayer::~AppLayer()
 {
+#ifdef __EMSCRIPTEN__
+    EMSCRIPTEN_MAINLOOP_END;
+#endif
+    ImGui_ImplOpenGL3_Shutdown();
+    ImGui_ImplGlfw_Shutdown();
+    ImGui::DestroyContext();
 }
 
 void AppLayer::OnUpdate(float ts)
 {
 }
 
+
 void AppLayer::OnRender()
 {
     ImGui_ImplOpenGL3_NewFrame();
     ImGui_ImplGlfw_NewFrame();
     ImGui::NewFrame();
+    
     ImGui::Begin("Hello, ImGui!");
     ImGui::Text("This is some useful text.");
-    ImGui::End();
-    ImGui::Render();
+
+    ImGui::Checkbox("Demo Window", &show_demo_window);
     
+    if (show_demo_window)
+        ImGui::ShowDemoWindow(&show_demo_window);
+    
+    ImGui::End();
+    
+    ImGui::Render();
+    int display_w, display_h;
+    glfwGetFramebufferSize(Core::Application::Get().GetWindow()->GetHandle(), &display_w, &display_h);
+    glViewport(0, 0, display_w, display_h);
+    glClear(GL_COLOR_BUFFER_BIT);
+    ImGui_ImplOpenGL3_RenderDrawData(ImGui::GetDrawData());
 }

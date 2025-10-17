@@ -38,6 +38,8 @@ namespace Core {
 
 	Application::~Application()
 	{
+		m_LayerStack.clear();
+		
 		m_Window->Destroy();
 
 		glfwTerminate();
