@@ -24,6 +24,19 @@ namespace Core {
 		glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 		glfwWindowHint(GLFW_OPENGL_DEBUG_CONTEXT, GL_TRUE);
 
+		if (m_Specification.CustomTitlebar)
+		{
+			glfwWindowHint(GLFW_TITLEBAR, GLFW_FALSE);
+		}
+
+		GLFWmonitor* primaryMonitor = glfwGetPrimaryMonitor();
+		const GLFWvidmode* videoMode = glfwGetVideoMode(primaryMonitor);
+
+		int monitorX, monitorY;
+		glfwGetMonitorPos(primaryMonitor, &monitorX, &monitorY);
+
+		glfwWindowHint(GLFW_VISIBLE, GLFW_FALSE);
+
 		m_Handle = glfwCreateWindow(m_Specification.Width, m_Specification.Height,
 			m_Specification.Title.c_str(), nullptr, nullptr);
 
@@ -32,6 +45,22 @@ namespace Core {
 			std::cerr << "Failed to create GLFW window!\n";
 			assert(false);
 		}
+
+		if (m_Specification.CenterWindow)
+		{
+			glfwSetWindowPos(m_Handle,
+				monitorX + (videoMode->width - m_Specification.Width) / 2,
+				monitorY + (videoMode->height - m_Specification.Height) / 2);
+		}
+
+		glfwSetWindowUserPointer(m_Handle, this);
+		glfwSetTitlebarHitTestCallback(m_Handle, [](GLFWwindow* window, int x, int y, int* hit)
+		{
+			Window* w = (Window*)glfwGetWindowUserPointer(window);
+			*hit = w->IsTitleBarHovered();
+		});
+
+		glfwShowWindow(m_Handle);
 
 		glfwMakeContextCurrent(m_Handle);
 		gladLoadGL(glfwGetProcAddress);

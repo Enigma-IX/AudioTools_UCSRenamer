@@ -14,7 +14,9 @@ namespace Core {
 
 	struct ApplicationSpecification
 	{
-		std::string Name = "Application";
+		std::string Name = "Application";		
+		bool CustomTitlebar = false;
+		bool UseDockspace = true;
 		WindowSpecification WindowSpec;
 	};
 
@@ -51,8 +53,8 @@ namespace Core {
 
 		static Application& Get();
 		static float GetTime();
-	private:
 		ApplicationSpecification m_Specification;
+	private:
 		std::shared_ptr<Window> m_Window;
 		bool m_Running = false;
 

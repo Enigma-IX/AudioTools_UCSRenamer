@@ -3,21 +3,24 @@
 #
 include(FetchContent)
 
-# GLFW
-find_package(glfw3 3.4 QUIET)
+# GLFW (TheCherno fork)
+find_package(glfw3 QUIET)
 if (NOT glfw3_FOUND)
     FetchContent_Declare(
-            glfw3
-            DOWNLOAD_EXTRACT_TIMESTAMP OFF
-            URL https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.zip
+        glfw
+        GIT_REPOSITORY https://github.com/TheCherno/glfw.git
+        GIT_TAG c186bef662454c9a11a19e0773a8a7c07bd0aa47
     )
-    FetchContent_GetProperties(glfw3)
-    if (NOT glfw3_POPULATED)
+
+    FetchContent_GetProperties(glfw)
+    if (NOT glfw_POPULATED)
         set(FETCHCONTENT_QUIET NO)
-        FetchContent_Populate(glfw3)
-        add_subdirectory(${glfw3_SOURCE_DIR} ${glfw3_BINARY_DIR})
+        FetchContent_Populate(glfw)
+        add_subdirectory(${glfw_SOURCE_DIR} ${glfw_BINARY_DIR})
     endif()
 endif()
+
+set_target_properties(glfw PROPERTIES FOLDER "Dependencies")
 
 # OpenGL
 find_package(OpenGL REQUIRED)
@@ -56,34 +59,35 @@ if (NOT glm_FOUND)
 endif()
 set_target_properties(glm PROPERTIES FOLDER "Dependencies")
 
-# Dear ImGui
+# Dear ImGui (TheCherno fork)
 FetchContent_Declare(
     imgui
-    GIT_REPOSITORY https://github.com/ocornut/imgui.git
-    GIT_TAG v1.92.4-docking  # ou "docking" pour la branche avec docking
+    GIT_REPOSITORY https://github.com/TheCherno/imgui.git
+    GIT_TAG 1a96ac382aff490a85b5f70403d06adfdcb3b883
 )
 
 FetchContent_GetProperties(imgui)
 if(NOT imgui_POPULATED)
     set(FETCHCONTENT_QUIET NO)
     FetchContent_Populate(imgui)
-    
-    # Créer une library pour ImGui
+
+    # Créer une bibliothèque statique pour ImGui
     add_library(imgui STATIC
         ${imgui_SOURCE_DIR}/imgui.cpp
         ${imgui_SOURCE_DIR}/imgui_draw.cpp
         ${imgui_SOURCE_DIR}/imgui_tables.cpp
-        ${imgui_SOURCE_DIR}/imgui_demo.cpp        
+        ${imgui_SOURCE_DIR}/imgui_demo.cpp
         ${imgui_SOURCE_DIR}/imgui_widgets.cpp
         ${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp
         ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp
     )
-    
-    target_include_directories(imgui PUBLIC 
+
+    target_include_directories(imgui PUBLIC
         ${imgui_SOURCE_DIR}
         ${imgui_SOURCE_DIR}/backends
     )
-    
+
     target_link_libraries(imgui PUBLIC glfw glad)
 endif()
+
 set_target_properties(imgui PROPERTIES FOLDER "Dependencies")

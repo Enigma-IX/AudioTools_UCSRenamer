@@ -16,6 +16,8 @@ Source/Core/Renderer/Shader.h
 Source/Core/Renderer/Shader.cpp
 Source/Core/Renderer/GLUtils.h
 Source/Core/Renderer/GLUtils.cpp
+Source/Core/UI/UI.h
+Source/Core/UI/UI.cpp
 )
 
 add_library(Core STATIC)
@@ -32,5 +34,6 @@ add_compile_definitions(
 target_link_libraries(Core glfw)
 target_link_libraries(Core glad)
 target_link_libraries(Core glm)
+target_link_libraries(Core imgui)
 
 target_include_directories(Core PUBLIC "Source" "vendor/stb")

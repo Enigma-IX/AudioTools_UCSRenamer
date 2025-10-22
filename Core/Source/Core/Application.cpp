@@ -30,6 +30,15 @@ namespace Core {
 		if (m_Specification.WindowSpec.Title.empty())
 			m_Specification.WindowSpec.Title = m_Specification.Name;
 
+		if (m_Specification.CustomTitlebar)
+		{
+			glfwWindowHint(GLFW_TITLEBAR, false);
+
+			// NOTE(Yan): Undecorated windows are probably
+			//            also desired, so make this an option
+			// glfwWindowHint(GLFW_DECORATED, false);
+		}
+
 		m_Window = std::make_shared<Window>(m_Specification.WindowSpec);
 		m_Window->Create();
 

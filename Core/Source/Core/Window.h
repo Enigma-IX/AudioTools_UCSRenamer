@@ -15,6 +15,8 @@ namespace Core {
 		uint32_t Height = 720;
 		bool IsResizeable = true;
 		bool VSync = true;
+		bool CustomTitlebar = false;
+		bool CenterWindow = true;
 	};
 
 	class Window
@@ -31,10 +33,13 @@ namespace Core {
 		glm::vec2 GetFramebufferSize();
 
 		bool ShouldClose() const;
+		bool IsTitleBarHovered() const { return m_TitleBarHovered; }
+		void SetTitleBarHovered(bool hovered) { m_TitleBarHovered = hovered; }
 
 		GLFWwindow* GetHandle() const { return m_Handle; }
 	private:
 		WindowSpecification m_Specification;
+		bool m_TitleBarHovered = false;
 
 		GLFWwindow* m_Handle = nullptr;
 

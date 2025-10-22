@@ -6,6 +6,8 @@ set(SOURCES
     Source/Main.cpp
     Source/AppLayer.h
     Source/AppLayer.cpp
+    Source/UI/TitleBar.h
+    Source/UI/TitleBar.cpp
 )
 
 add_executable(App)

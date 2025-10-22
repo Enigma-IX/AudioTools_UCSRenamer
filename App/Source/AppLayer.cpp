@@ -2,18 +2,24 @@
 
 #include <imgui_impl_glfw.h>
 #include <imgui_impl_opengl3.h>
-#include <imgui_impl_opengl3_loader.h>
+
+#include "UI/Titlebar.h"
 
 #include "Core/Application.h"
+#include "Core/UI/UI.h"
+#include "glad/gl.h"
 
 
 void SetupModernOrangeStyle();
 
 ImFont* Mainfont = nullptr;
 
+std::unique_ptr<TitleBar> g_TitleBar;
+bool g_TitleBarHovered = false;
+
 AppLayer::AppLayer()
 {
-    const float main_scale = ImGui_ImplGlfw_GetContentScaleForMonitor(glfwGetPrimaryMonitor());
+    //const float main_scale = ImGui_ImplGlfw_GetContentScaleForMonitor(glfwGetPrimaryMonitor());
 
     // ==================== ImGui Initialization ====================
     IMGUI_CHECKVERSION();
@@ -34,12 +40,42 @@ AppLayer::AppLayer()
     
     ImGuiStyle& style = ImGui::GetStyle();
     
-    style.ScaleAllSizes(main_scale);            // Scale all sizes according to main monitor scale
+    /*style.ScaleAllSizes(main_scale);            // Scale all sizes according to main monitor scale
     style.FontScaleDpi = main_scale;            // Set font scale according to main monitor scale
+    */
+
+	// IMPORTANT: Ajuster le style pour la titlebar custom
+	if (Core::Application::Get().m_Specification.CustomTitlebar)
+	{
+		style.WindowPadding = ImVec2(1.0f, 1.0f);
+		style.WindowBorderSize = 3.0f;
+	}
 
     const char* glsl_version = "#version 460 core";
     ImGui_ImplGlfw_InitForOpenGL(Core::Application::Get().GetWindow()->GetHandle(), true);
     ImGui_ImplOpenGL3_Init(glsl_version);
+
+	g_TitleBar = std::make_unique<TitleBar>(
+		Core::Application::Get().GetWindow()->GetHandle(),
+		Core::Application::Get().m_Specification.Name
+	);
+
+	g_TitleBar->SetMenubarCallback([]() {
+		if (ImGui::BeginMenu("File"))
+		{
+			if (ImGui::MenuItem("Exit"))
+			{
+				Core::Application::Get().Stop();
+			}
+			ImGui::EndMenu();
+		}
+		if (ImGui::BeginMenu("Edit"))
+		{
+			ImGui::MenuItem("Undo", "CTRL+Z");
+			ImGui::MenuItem("Redo", "CTRL+Y");
+			ImGui::EndMenu();
+		}
+	});
 }
 
 AppLayer::~AppLayer()
@@ -56,6 +92,56 @@ void AppLayer::OnUpdate(float ts)
     ImGui::NewFrame();
 
 	ImGui::PushFont(Mainfont);
+
+	
+	// Setup dockspace window avec titlebar custom
+	ImGuiWindowFlags window_flags = ImGuiWindowFlags_NoDocking;
+
+	ImGuiViewport* viewport = ImGui::GetMainViewport();
+	ImGui::SetNextWindowPos(viewport->Pos);
+	ImGui::SetNextWindowSize(viewport->Size);
+	ImGui::SetNextWindowViewport(viewport->ID);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
+	window_flags |= ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove;
+	window_flags |= ImGuiWindowFlags_NoBringToFrontOnFocus;
+
+	const bool isMaximized = glfwGetWindowAttrib(Core::Application::Get().GetWindow()->GetHandle(), GLFW_MAXIMIZED);
+
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, isMaximized ? ImVec2(6.0f, 6.0f) : ImVec2(1.0f, 1.0f));
+	ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 3.0f);
+
+	ImGui::PushStyleColor(ImGuiCol_MenuBarBg, ImVec4{ 0.0f, 0.0f, 0.0f, 0.0f });
+	ImGui::Begin("DockSpaceWindow", nullptr, window_flags);
+	ImGui::PopStyleColor();
+	ImGui::PopStyleVar(2);
+
+	ImGui::PopStyleVar(2);
+
+	{
+    	ImGui::PushStyleColor(ImGuiCol_Border, IM_COL32(50, 50, 50, 255));
+    	if (!isMaximized)
+    		UI::RenderWindowOuterBorders(ImGui::GetCurrentWindow());
+    	ImGui::PopStyleColor();
+	}
+
+	// Render custom titlebar
+	float titleBarHeight;
+	g_TitleBar->Render(titleBarHeight, g_TitleBarHovered);
+	Core::Application::Get().GetWindow()->SetTitleBarHovered(g_TitleBarHovered);
+	ImGui::SetCursorPosY(titleBarHeight);
+
+	// Dockspace
+	ImGuiIO& io = ImGui::GetIO();
+	ImGuiStyle& style = ImGui::GetStyle();
+	float minWinSizeX = style.WindowMinSize.x;
+	style.WindowMinSize.x = 370.0f;
+	ImGui::DockSpace(ImGui::GetID("MyDockspace"));
+	style.WindowMinSize.x = minWinSizeX;
+
+	ImGui::End();
+
+	
     ImGui::Begin("Hello, ImGui!");
     ImGui::Text("This is some useful text.");
 
