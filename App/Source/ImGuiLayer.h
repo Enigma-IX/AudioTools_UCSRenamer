@@ -26,6 +26,18 @@ public:
 		m_Panels.push_back(std::move(panel));
 		return panel_ptr;
 	}
+
+	template<typename TPanel>
+	requires(std::is_base_of_v<ImGuiPanel, TPanel>)
+	TPanel* GetPanel()
+	{
+		for (auto& panel : m_Panels)
+		{
+			if (auto casted = dynamic_cast<TPanel*>(panel.get()))
+				return casted;
+		}
+		return nullptr;
+	}
 	
 
 private:

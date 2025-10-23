@@ -9,7 +9,7 @@ void MetadataPanel::OnUpdate(float ts)
 
 void MetadataPanel::OnRender()
 {
-    ImGui::Begin(m_Name, &m_Visible);
+    ImGui::Begin(m_Name, &m_Visible, m_WindowFlags);
 
     // TODO : Implement metadata display and editing functionality here.
     

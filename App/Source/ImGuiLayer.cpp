@@ -73,7 +73,13 @@ void ImGuiLayer::OnUpdate(float ts)
 	{
 		if (panel->IsEnabled())
 			panel->OnUpdate(ts);
-	}	
+
+    	if (panel->GetToggleShortcut() && 
+			ImGui::IsKeyPressed(*panel->GetToggleShortcut()))
+    	{
+    		panel->SetVisible(!panel->IsVisible());
+    	}
+	}
 }
 
 void ImGuiLayer::OnRender()

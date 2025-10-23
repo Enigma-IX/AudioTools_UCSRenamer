@@ -9,7 +9,7 @@ void MappingPreviewPanel::OnUpdate(float ts)
 
 void MappingPreviewPanel::OnRender()
 {
-    ImGui::Begin(m_Name, &m_Visible);
+    ImGui::Begin(m_Name, &m_Visible, m_WindowFlags);
 
     // TODO : Implement Mapping Preview functionality here
     

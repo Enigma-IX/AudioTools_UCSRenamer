@@ -9,7 +9,7 @@ void QuickUCSSearchPanel::OnUpdate(float ts)
 
 void QuickUCSSearchPanel::OnRender()
 {
-    ImGui::Begin(m_Name, &m_Visible);
+    ImGui::Begin(m_Name, &m_Visible, m_WindowFlags);
 
     // TODO : Implement the Quick UCS Search functionality here.
     
