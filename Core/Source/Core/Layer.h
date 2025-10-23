@@ -10,6 +10,9 @@ namespace Core {
 	{
 	public:
 		virtual ~Layer() = default;
+		
+		virtual void OnAttach() {}
+		virtual void OnDetach() {}
 
 		virtual void OnEvent(Event& event) {}
 

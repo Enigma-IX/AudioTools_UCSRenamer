@@ -9,6 +9,8 @@
 #include <assert.h>
 #include <iostream>
 
+#include "glad/gl.h"
+
 namespace Core {
 
 	static Application* s_Application = nullptr;
@@ -71,6 +73,13 @@ namespace Core {
 			// Main layer update here
 			for (const std::unique_ptr<Layer>& layer : m_LayerStack)
 				layer->OnUpdate(timestep);
+
+			// Clear screen
+			int display_w, display_h;
+			glfwGetFramebufferSize(GetWindow()->GetHandle(), &display_w, &display_h);
+			glViewport(0, 0, display_w, display_h);
+			glClearColor(0.1f, 0.1f, 0.1f, 1.0f);
+			glClear(GL_COLOR_BUFFER_BIT);
 
 			// NOTE: rendering can be done elsewhere (eg. render thread)
 			for (const std::unique_ptr<Layer>& layer : m_LayerStack)
