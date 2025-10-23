@@ -2,10 +2,11 @@
 # App
 #
 
-set(SOURCES
-    Source/Main.cpp
-    Source/AppLayer.h
-    Source/AppLayer.cpp
+file(GLOB_RECURSE SOURCES
+    "Source/*.cpp"
+    "Source/*.h"
+    "Source/*.hpp"
+    "Source/*.inl"
 )
 
 add_executable(App)

@@ -3,13 +3,13 @@
 #
 include(FetchContent)
 
-# GLFW
+# GLFW (Enigma-IX Fork)
 find_package(glfw3 3.4 QUIET)
 if (NOT glfw3_FOUND)
     FetchContent_Declare(
-            glfw3
-            DOWNLOAD_EXTRACT_TIMESTAMP OFF
-            URL https://github.com/glfw/glfw/releases/download/3.4/glfw-3.4.zip
+        glfw3
+        GIT_REPOSITORY https://github.com/Enigma-IX/glfw.git
+        GIT_TAG master
     )
     FetchContent_GetProperties(glfw3)
     if (NOT glfw3_POPULATED)
@@ -28,7 +28,6 @@ FetchContent_Declare(
     DOWNLOAD_EXTRACT_TIMESTAMP OFF
     URL https://github.com/Dav1dde/glad/archive/refs/tags/v2.0.8.zip
 )
-
 FetchContent_GetProperties(glad)
 if(NOT glad_POPULATED)
     set(FETCHCONTENT_QUIET NO)
@@ -43,9 +42,9 @@ set_target_properties(glad PROPERTIES FOLDER "Dependencies")
 find_package(glm 1.0.1 QUIET)
 if (NOT glm_FOUND)
     FetchContent_Declare(
-            glm
-            DOWNLOAD_EXTRACT_TIMESTAMP OFF
-            URL https://github.com/g-truc/glm/archive/refs/tags/1.0.1.zip
+        glm
+        DOWNLOAD_EXTRACT_TIMESTAMP OFF
+        URL https://github.com/g-truc/glm/archive/refs/tags/1.0.1.zip
     )
     FetchContent_GetProperties(glm)
     if (NOT glm_POPULATED)
@@ -56,11 +55,11 @@ if (NOT glm_FOUND)
 endif()
 set_target_properties(glm PROPERTIES FOLDER "Dependencies")
 
-# Dear ImGui
+# Dear ImGui (Enigma-IX Fork)
 FetchContent_Declare(
     imgui
-    GIT_REPOSITORY https://github.com/ocornut/imgui.git
-    GIT_TAG v1.92.4-docking  # ou "docking" pour la branche avec docking
+    GIT_REPOSITORY https://github.com/Enigma-IX/imgui.git
+    GIT_TAG docking
 )
 
 FetchContent_GetProperties(imgui)

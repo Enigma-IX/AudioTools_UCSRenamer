@@ -32,6 +32,22 @@ namespace Core {
 		void PushLayer()
 		{
 			m_LayerStack.push_back(std::make_unique<TLayer>());
+			m_LayerStack.back()->OnAttach();
+		}
+
+		template<typename TLayer>
+		requires(std::is_base_of_v<Layer, TLayer>)
+		void PopLayer()
+		{
+			for (auto it = m_LayerStack.begin(); it != m_LayerStack.end(); ++it)
+			{
+				if (dynamic_cast<TLayer*>(it->get()))
+				{
+					(*it)->OnDetach();
+					m_LayerStack.erase(it);
+					return;
+				}
+			}
 		}
 
 		template<typename TLayer>

@@ -1,6 +1,6 @@
 #include "Core/Application.h"
 
-#include "AppLayer.h"
+#include "ImGuiLayer.h"
 
 int main()
 {
@@ -10,6 +10,6 @@ int main()
 	appSpec.WindowSpec.Height = 1080;
 
 	Core::Application application(appSpec);
-	application.PushLayer<AppLayer>();
+	application.PushLayer<ImGuiLayer>();
 	application.Run();
 }
