@@ -13,7 +13,7 @@ namespace UI::Styles {
 		//========================================================
 		/// Fonts
 		io.Fonts->AddFontDefault();
-		main_font = io.Fonts->AddFontFromFileTTF("Assets/Roboto-Regular.ttf", 22);
+		main_font = io.Fonts->AddFontFromFileTTF("Assets/Roboto-Regular.ttf", 20);
 		IM_ASSERT(main_font != nullptr);
 
 		//========================================================

@@ -45,7 +45,7 @@ Affiche sous forme de table :
 
 ---
 
-### 3. **UCS Database Panel**
+### 3. **UCS Database Panel + Quick UCS Search Panel**
 
 * Sélection du fichier `.db` (ou `.csv`, `.json` selon format)
 * Bouton pour **recharger la DB**

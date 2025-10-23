@@ -11,7 +11,7 @@ namespace UI::Styles
 
     	// ==================== Configuration des fonts =====================
     	io.Fonts->AddFontDefault();
-        main_font = io.Fonts->AddFontFromFileTTF("C:/Windows/Fonts/Arial.ttf",22);
+        main_font = io.Fonts->AddFontFromFileTTF("C:/Windows/Fonts/Arial.ttf", 20);
     	IM_ASSERT(main_font != nullptr);
 
 	    // ==================== Application des couleurs ====================

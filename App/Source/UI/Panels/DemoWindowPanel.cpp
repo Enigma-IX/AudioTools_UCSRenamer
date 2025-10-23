@@ -4,7 +4,7 @@
 
 void DemoWindowPanel::OnUpdate(float ts)
 {
-    ImGuiPanel::OnUpdate(ts);
+    
 }
 
 void DemoWindowPanel::OnRender()

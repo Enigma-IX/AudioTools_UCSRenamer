@@ -5,7 +5,16 @@
 #include <imgui_impl_opengl3_loader.h>
 
 #include "Core/Application.h"
+#include "UI/Panels/AssetBrowserPanel.h"
+#include "UI/Panels/AudioPreviewPanel.h"
 #include "UI/Panels/DemoWindowPanel.h"
+#include "UI/Panels/LogsPanel.h"
+#include "UI/Panels/MappingPreviewPanel.h"
+#include "UI/Panels/MetadataPanel.h"
+#include "UI/Panels/PreferencesPanel.h"
+#include "UI/Panels/QuickUCSSearchPanel.h"
+#include "UI/Panels/RenameSettingsPanel.h"
+#include "UI/Panels/UCSDatabasePanel.h"
 #include "UI/Styles/ModernOrangeStyle.h"
 #include "UI/Styles/Styles.h"
 
@@ -39,7 +48,16 @@ void ImGuiLayer::OnAttach()
 	ImGui_ImplOpenGL3_Init(glsl_version);
 
 	// ===================== Panels Initialization ====================
-	AddPanel<DemoWindowPanel>();	
+	AddPanel<DemoWindowPanel>();
+	AddPanel<AssetBrowserPanel>();
+	AddPanel<AudioPreviewPanel>();
+	AddPanel<LogsPanel>();
+	AddPanel<MappingPreviewPanel>();
+	AddPanel<MetadataPanel>();
+	AddPanel<PreferencesPanel>();
+	AddPanel<QuickUCSSearchPanel>();
+	AddPanel<RenameSettingsPanel>();
+	AddPanel<UCSDatabasePanel>();
 }
 
 void ImGuiLayer::OnDetach()
@@ -111,7 +129,6 @@ void ImGuiLayer::RenderDockspace()
 	static bool opt_fullscreen = true; // Is the Dockspace full-screen?
     static bool opt_padding = false; // Is there padding (a blank space) between the window edge and the Dockspace?
     static ImGuiDockNodeFlags dockspace_flags = ImGuiDockNodeFlags_None; // Config flags for the Dockspace
-	dockspace_flags |= ImGuiDockNodeFlags_NoDockingInCentralNode;
 
     // In this example, we're embedding the Dockspace into an invisible parent window to make it more configurable.
     // We set ImGuiWindowFlags_NoDocking to make sure the parent isn't dockable into because this is handled by the Dockspace.
@@ -213,7 +230,7 @@ void ImGuiLayer::RenderDockspace()
     	{
     		for (const auto& panel : m_Panels)
     		{
-    			if (ImGui::MenuItem("DemoWindow", "", panel->IsVisible()))
+    			if (ImGui::MenuItem(panel->GetName(), "", panel->IsVisible()))
     				panel->SetVisible(!panel->IsVisible());
     		}
     		ImGui::EndMenu();

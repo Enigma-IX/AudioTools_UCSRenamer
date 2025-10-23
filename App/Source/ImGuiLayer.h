@@ -17,15 +17,16 @@ public:
 	virtual void OnUpdate(float ts) override;
 	virtual void OnRender() override;
 
-	template<typename TPanel>
+	template<typename TPanel, typename... TArgs>
 	requires(std::is_base_of_v<ImGuiPanel, TPanel>)
-	TPanel* AddPanel()
+	TPanel* AddPanel(TArgs&&... args)
 	{
-		auto panel = std::make_unique<TPanel>();
-		TPanel* ptr = panel.get();
+		auto panel = std::make_unique<TPanel>(std::forward<TArgs>(args)...);
+		TPanel* panel_ptr = panel.get();
 		m_Panels.push_back(std::move(panel));
-		return ptr;
+		return panel_ptr;
 	}
+	
 
 private:
 	void BeginFrame();
