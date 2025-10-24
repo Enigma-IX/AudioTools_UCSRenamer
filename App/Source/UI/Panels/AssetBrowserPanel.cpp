@@ -1,9 +1,6 @@
 #include "AssetBrowserPanel.h"
 
 #include <imgui.h>
-#include <filesystem>
-#include <string>
-#include <vector>
 
 #include "Libs/ImGuiFileDialog/ImGuiFileDialog.h"
 
@@ -11,9 +8,17 @@ static const std::vector<std::string> s_AudioExtensions = {
     ".mp3", ".wav", ".ogg", ".flac", ".aiff", ".aac", ".m4a"
 };
 
+
 void AssetBrowserPanel::OnUpdate(float ts)
 {
-    
+    if (m_RootPath != m_PreviousRootPath)
+    {
+        m_RootNode.reset();
+        if (std::filesystem::exists(m_RootPath) && std::filesystem::is_directory(m_RootPath))
+            m_RootNode = BuildTree(m_RootPath);
+
+        m_PreviousRootPath = m_RootPath;
+    }
 }
 
 void AssetBrowserPanel::OnRender()
@@ -24,10 +29,11 @@ void AssetBrowserPanel::OnRender()
     config.path = ".";
     config.countSelectionMax = 1;
     config.flags = ImGuiFileDialogFlags_Modal;
-    
+
     if (ImGui::Button("Choose Directory")) {
-        ImGuiFileDialog::Instance()->OpenDialog("ChooseDir", "Choose a directory", nullptr, config );
+        ImGuiFileDialog::Instance()->OpenDialog("ChooseDir", "Choose a directory", nullptr, config);
     }
+
     if (ImGuiFileDialog::Instance()->Display("ChooseDir", ImGuiWindowFlags_NoCollapse, ImVec2(700, 400))) {
         if (ImGuiFileDialog::Instance()->IsOk()) {
             m_RootPath = ImGuiFileDialog::Instance()->GetCurrentPath();
@@ -39,70 +45,101 @@ void AssetBrowserPanel::OnRender()
     ImGui::Text("Path : %s", m_RootPath.string().c_str());
     ImGui::Separator();
 
-    if (std::filesystem::exists(m_RootPath) && std::filesystem::is_directory(m_RootPath))
+    if (m_RootNode)
     {
-        ImGui::PushID(m_RootPath.string().c_str());
-        
-        if (DisplayDirectoryNode(m_RootPath, true))
-        {
-            DisplayDirectoryRecursive(m_RootPath);
-            ImGui::TreePop();
+        if (ImGui::Button("Refresh")) {
+            m_RootNode = BuildTree(m_RootPath);
         }
-        
-        ImGui::PopID();
+
+        ImGui::Separator();
+
+        DrawNode(m_RootNode, true);
+    }
+    else
+    {
+        ImGui::TextDisabled("No directory selected.");
     }
 
     ImGui::End();
 }
 
+std::shared_ptr<FileNode> AssetBrowserPanel::BuildTree(const std::filesystem::path& dir)
+{
+    auto node = std::make_shared<FileNode>();
+    node->path = dir;
+    node->name = dir.filename().string();
+    node->isDirectory = std::filesystem::is_directory(dir);
+
+    if (!node->isDirectory)
+    {
+        node->isAudioFile = IsAudioFile(dir);
+        node->hasAudioInSubtree = node->isAudioFile;
+        return node;
+    }
+
+    try {
+        for (auto& entry : std::filesystem::directory_iterator(dir))
+        {
+            auto child = BuildTree(entry.path());
+            if (child)
+                node->children.push_back(child);
+        }
+    }
+    catch (...) {}
+
+    node->hasAudioInSubtree = std::any_of(node->children.begin(), node->children.end(),
+        [](const std::shared_ptr<FileNode>& c) { return c->hasAudioInSubtree; });
+
+    return node;
+}
+
 bool AssetBrowserPanel::IsAudioFile(const std::filesystem::path& path)
 {
-    if (!std::filesystem::is_regular_file(path)) return false;
+    if (!std::filesystem::is_regular_file(path))
+        return false;
+
     auto ext = path.extension().string();
-    for (auto& allowed : s_AudioExtensions)
+    
+    std::transform(ext.begin(), ext.end(), ext.begin(),
+        [](unsigned char c) { return std::tolower(c); });
+    
+    for (const auto& allowed : s_AudioExtensions)
     {
-        if (_stricmp(ext.c_str(), allowed.c_str()) == 0)
+        if (ext == allowed)
             return true;
     }
     return false;
 }
 
-bool AssetBrowserPanel::DisplayDirectoryNode(const std::filesystem::path& path, bool isRoot)
+void AssetBrowserPanel::DrawNode(const std::shared_ptr<FileNode>& node, bool isRoot)
 {
-    bool hasAnyChildSelected = false;
-    bool hasAllChildrenSelected = true;
-    int totalAudioFiles = 0;
+    if (!node->hasAudioInSubtree)
+        return;
 
-    for (auto& child : std::filesystem::recursive_directory_iterator(path))
+    ImGuiTreeNodeFlags flags =
+        node->isDirectory ? ImGuiTreeNodeFlags_OpenOnArrow :
+        ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
+
+    bool fully = IsFullySelected(node);
+    bool partial = IsPartiallySelected(node);
+
+    bool checkboxState = fully;
+    
+    ImGui::PushID(node->path.string().c_str());
+    
+    ImVec2 cursorPos = ImGui::GetCursorScreenPos();
+    if (ImGui::Checkbox("##chk", &checkboxState))
     {
-        if (IsAudioFile(child.path()))
-        {
-            totalAudioFiles++;
-            if (m_Selection[child.path()])
-                hasAnyChildSelected = true;
-            else
-                hasAllChildrenSelected = false;
-        }
+        node->selected = checkboxState;
+        SetSelectionRecursive(node, checkboxState);
     }
-
-    if (totalAudioFiles == 0)
-        hasAllChildrenSelected = false;
-
-    bool partiallySelected = (hasAnyChildSelected && !hasAllChildrenSelected);
-    bool selected = hasAllChildrenSelected && (totalAudioFiles > 0);
-
-    bool checkboxClicked = selected;
-    if (ImGui::Checkbox("##chk", &checkboxClicked))
-    {
-        m_Selection[path] = checkboxClicked;
-        SetDirectorySelectionRecursive(path, checkboxClicked);
-    }
-
-    if (partiallySelected)
+    
+    if (partial && !fully)
     {
         ImDrawList* drawList = ImGui::GetWindowDrawList();
-        ImVec2 min = ImGui::GetItemRectMin();
-        ImVec2 max = ImGui::GetItemRectMax();
+        ImVec2 min = cursorPos;
+        ImVec2 max = ImVec2(cursorPos.x + ImGui::GetFrameHeight(), 
+                            cursorPos.y + ImGui::GetFrameHeight());
         float pad = (max.y - min.y) * 0.25f;
         ImVec2 dashMin(min.x + pad, min.y + (max.y - min.y) * 0.42f);
         ImVec2 dashMax(max.x - pad, min.y + (max.y - min.y) * 0.55f);
@@ -110,81 +147,70 @@ bool AssetBrowserPanel::DisplayDirectoryNode(const std::filesystem::path& path, 
     }
 
     ImGui::SameLine();
-    ImGuiTreeNodeFlags flags = isRoot ? ImGuiTreeNodeFlags_DefaultOpen : ImGuiTreeNodeFlags_OpenOnArrow;
-    return ImGui::TreeNodeEx(path.filename().string().c_str(), flags);
+
+    bool open = ImGui::TreeNodeEx(node->name.c_str(), flags);
+    if (node->isDirectory && open)
+    {
+        for (auto& child : node->children)
+            DrawNode(child, false);
+        ImGui::TreePop();
+    }
+    ImGui::PopID();
 }
 
-void AssetBrowserPanel::DisplayDirectoryRecursive(const std::filesystem::path& directory)
+void AssetBrowserPanel::SetSelectionRecursive(const std::shared_ptr<FileNode>& node, bool selected)
 {
-    for (auto& entry : std::filesystem::directory_iterator(directory))
+    node->selected = selected;
+    for (auto& child : node->children)
+        SetSelectionRecursive(child, selected);
+}
+
+bool AssetBrowserPanel::IsFullySelected(const std::shared_ptr<FileNode>& node)
+{
+    if (node->isAudioFile)
+        return node->selected;
+    if (!node->isDirectory)
+        return false;
+
+    if (node->children.empty())
+        return false;
+
+    bool all = true;
+    for (auto& child : node->children)
     {
-        const std::filesystem::path& path = entry.path();
-        bool isDir = entry.is_directory();
-        bool isAudio = IsAudioFile(path);
-        
-        if (isDir && !HasAudioFiles(path))
+        if (!child->hasAudioInSubtree)
+            continue;
+        all &= IsFullySelected(child);
+    }
+
+    return all;
+}
+
+bool AssetBrowserPanel::IsPartiallySelected(const std::shared_ptr<FileNode>& node)
+{
+    if (node->isAudioFile)
+        return false;
+    if (!node->isDirectory)
+        return false;
+
+    bool hasSelected = false;
+    bool hasUnselected = false;
+    
+    for (auto& child : node->children)
+    {
+        if (!child->hasAudioInSubtree)
             continue;
             
-        if (!isDir && !isAudio)
-            continue;
-
-        ImGuiTreeNodeFlags flags = isDir
-            ? ImGuiTreeNodeFlags_OpenOnArrow
-            : ImGuiTreeNodeFlags_Leaf | ImGuiTreeNodeFlags_NoTreePushOnOpen;
-
-        ImGui::PushID(path.string().c_str());
-
-        if (isDir)
+        if (IsFullySelected(child))
+            hasSelected = true;
+        else if (IsPartiallySelected(child))
         {
-            if (DisplayDirectoryNode(path, false))
-            {
-                DisplayDirectoryRecursive(path);
-                ImGui::TreePop();
-            }
+            hasSelected = true;
+            hasUnselected = true;
         }
-        else if (isAudio)
-        {
-            bool selected = m_Selection[path];
-            if (ImGui::Checkbox("##chk", &selected))
-            {
-                m_Selection[path] = selected;
-            }
-
-            ImGui::SameLine();
-            ImGui::TreeNodeEx(path.filename().string().c_str(), flags);
-            m_Selection[path] = selected;
-        }
-
-        ImGui::PopID();
+        else
+            hasUnselected = true;
     }
-}
-
-
-void AssetBrowserPanel::SetDirectorySelectionRecursive(const std::filesystem::path& directory, bool selected)
-{
-    for (auto& entry : std::filesystem::directory_iterator(directory))
-    {
-        const std::filesystem::path& path = entry.path();
-        bool isDir = entry.is_directory();
-
-        if (isDir)
-        {
-            m_Selection[path] = selected;
-            SetDirectorySelectionRecursive(path, selected);
-        }
-        else if (IsAudioFile(path))
-        {
-            m_Selection[path] = selected;
-        }
-    }
-}
-
-bool AssetBrowserPanel::HasAudioFiles(const std::filesystem::path& directory)
-{
-    for (auto& entry : std::filesystem::recursive_directory_iterator(directory))
-    {
-        if (IsAudioFile(entry.path()))
-            return true;
-    }
-    return false;
+    
+    return hasSelected && hasUnselected;
 }

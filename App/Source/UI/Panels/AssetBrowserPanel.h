@@ -4,6 +4,16 @@
 #include <filesystem>
 #include <unordered_map>
 
+struct FileNode {
+    std::string name;
+    std::filesystem::path path;
+    bool isDirectory = false;
+    bool isAudioFile = false;
+    bool hasAudioInSubtree = false;
+    bool selected = false;
+    std::vector<std::shared_ptr<FileNode>> children;
+};
+
 class AssetBrowserPanel : public ImGuiPanel
 {
 public:
@@ -14,14 +24,18 @@ public:
     void OnRender() override;
 
 private:
-    void DisplayDirectoryRecursive(const std::filesystem::path& directory);
-    void SetDirectorySelectionRecursive(const std::filesystem::path& directory, bool selected);
-    bool HasAudioFiles(const std::filesystem::path& directory);
+    std::shared_ptr<FileNode> BuildTree(const std::filesystem::path& dir);
+    void DrawNode(const std::shared_ptr<FileNode>& node, bool isRoot);
     bool IsAudioFile(const std::filesystem::path& path);
-    bool DisplayDirectoryNode(const std::filesystem::path& path, bool isRoot);
+    void SetSelectionRecursive(const std::shared_ptr<FileNode>& node, bool selected);
+    bool IsFullySelected(const std::shared_ptr<FileNode>& node);
+    bool IsPartiallySelected(const std::shared_ptr<FileNode>& node);
 
 private:
-    std::filesystem::path m_RootPath;
+    std::filesystem::path m_RootPath = std::filesystem::current_path();
+    std::filesystem::path m_PreviousRootPath;
+    std::shared_ptr<FileNode> m_RootNode;
     
     std::unordered_map<std::filesystem::path, bool> m_Selection;
+
 };
