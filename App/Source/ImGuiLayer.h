@@ -22,6 +22,7 @@ public:
 	TPanel* AddPanel(TArgs&&... args)
 	{
 		auto panel = std::make_unique<TPanel>(std::forward<TArgs>(args)...);
+		panel->SetOwnerLayer(this);
 		TPanel* panel_ptr = panel.get();
 		m_Panels.push_back(std::move(panel));
 		return panel_ptr;
@@ -48,6 +49,5 @@ private:
 private:
 	std::vector<std::unique_ptr<ImGuiPanel>> m_Panels;
 
-		friend class ImGuiPanel;
-	
+	friend class ImGuiPanel;
 };

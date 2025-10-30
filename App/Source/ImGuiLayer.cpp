@@ -15,7 +15,6 @@
 #include "UI/Panels/QuickUCSSearchPanel.h"
 #include "UI/Panels/RenameSettingsPanel.h"
 #include "UI/Panels/UCSDatabasePanel.h"
-#include "UI/Styles/ModernOrangeStyle.h"
 #include "UI/Styles/Styles.h"
 
 

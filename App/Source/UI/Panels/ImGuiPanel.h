@@ -2,6 +2,8 @@
 #include <imgui.h>
 #include <optional>
 
+#include "Core/Layer.h"
+
 class ImGuiPanel
 {
 public:
@@ -29,7 +31,12 @@ public:
     void SetToggleShortcut(ImGuiKey key) { m_ToggleShortcut = key; }
     std::optional<ImGuiKey> GetToggleShortcut() const { return m_ToggleShortcut; }
 
+    Core::Layer* GetOwnerLayer() const { return m_Owner; }
+    void SetOwnerLayer(Core::Layer* layer) { m_Owner = layer; }
+
 protected:
+    Core::Layer* m_Owner = nullptr;
+    
     bool m_Visible = true;
     bool m_Enabled = true;
 

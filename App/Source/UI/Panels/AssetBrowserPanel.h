@@ -23,6 +23,8 @@ public:
     void OnUpdate(float ts) override;
     void OnRender() override;
 
+    std::vector<std::filesystem::path> GetSelectedAudioFiles() const;
+
 private:
     std::shared_ptr<FileNode> BuildTree(const std::filesystem::path& dir);
     void DrawNode(const std::shared_ptr<FileNode>& node, bool isRoot);

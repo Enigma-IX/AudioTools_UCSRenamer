@@ -63,6 +63,32 @@ void AssetBrowserPanel::OnRender()
     ImGui::End();
 }
 
+std::vector<std::filesystem::path> AssetBrowserPanel::GetSelectedAudioFiles() const
+{
+    std::vector<std::filesystem::path> selectedFiles;
+    
+    std::function<void(const std::shared_ptr<FileNode>&)> traverse;
+    traverse = [&](const std::shared_ptr<FileNode>& node)
+    {
+        if (node->isAudioFile && node->selected)
+        {
+            selectedFiles.push_back(node->path);
+        }
+
+        for (const auto& child : node->children)
+        {
+            traverse(child);
+        }
+    };
+
+    if (m_RootNode)
+    {
+        traverse(m_RootNode);
+    }
+
+    return selectedFiles;
+}
+
 std::shared_ptr<FileNode> AssetBrowserPanel::BuildTree(const std::filesystem::path& dir)
 {
     auto node = std::make_shared<FileNode>();
