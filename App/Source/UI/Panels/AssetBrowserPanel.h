@@ -24,6 +24,7 @@ public:
     void OnRender() override;
 
     std::vector<std::filesystem::path> GetSelectedAudioFiles() const;
+    std::vector<std::filesystem::path>& GetSelectedAudioFilesCached() const;
 
 private:
     std::shared_ptr<FileNode> BuildTree(const std::filesystem::path& dir);
@@ -39,5 +40,10 @@ private:
     std::shared_ptr<FileNode> m_RootNode;
     
     std::unordered_map<std::filesystem::path, bool> m_Selection;
+
+    mutable std::vector<std::filesystem::path> m_CachedSelection;
+    mutable bool m_SelectionDirty = true;
+    
+    void InvalidateSelectionCache() { m_SelectionDirty = true; }
 
 };

@@ -89,6 +89,16 @@ std::vector<std::filesystem::path> AssetBrowserPanel::GetSelectedAudioFiles() co
     return selectedFiles;
 }
 
+std::vector<std::filesystem::path>& AssetBrowserPanel::GetSelectedAudioFilesCached() const
+{
+    if (m_SelectionDirty)
+    {
+        m_CachedSelection = GetSelectedAudioFiles();
+        m_SelectionDirty = false;
+    }
+    return m_CachedSelection;
+}
+
 std::shared_ptr<FileNode> AssetBrowserPanel::BuildTree(const std::filesystem::path& dir)
 {
     auto node = std::make_shared<FileNode>();
@@ -189,6 +199,8 @@ void AssetBrowserPanel::SetSelectionRecursive(const std::shared_ptr<FileNode>& n
     node->selected = selected;
     for (auto& child : node->children)
         SetSelectionRecursive(child, selected);
+
+    InvalidateSelectionCache();
 }
 
 bool AssetBrowserPanel::IsFullySelected(const std::shared_ptr<FileNode>& node)

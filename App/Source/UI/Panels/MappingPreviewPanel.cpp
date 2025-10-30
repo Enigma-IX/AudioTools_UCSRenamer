@@ -5,6 +5,17 @@
 #include "AssetBrowserPanel.h"
 #include "ImGuiLayer.h"
 
+void MappingPreviewPanel::RefreshFileList(const std::vector<std::filesystem::path>& paths)
+{
+    m_AudioEntries.clear();
+    m_CurrentlySelectedIndex = -1;
+    
+    for (const auto& path : paths)
+    {
+        m_AudioEntries.push_back(std::make_shared<AudioFileEntry>(path));
+    }
+}
+
 void MappingPreviewPanel::OnUpdate(float ts)
 {
     
@@ -13,45 +24,171 @@ void MappingPreviewPanel::OnUpdate(float ts)
 void MappingPreviewPanel::OnRender()
 {
     ImGui::Begin(m_Name, &m_Visible, m_WindowFlags);
-    // TODO : Implement Mapping Preview functionality here
 
     auto ownerLayer = static_cast<ImGuiLayer*>(m_Owner);
-
+    auto selectedPaths = ownerLayer->GetPanel<AssetBrowserPanel>()->GetSelectedAudioFiles();
     
+    // Rafraîchir si la sélection a changé
+    static size_t lastPathCount = 0;
+    if (selectedPaths.size() != lastPathCount)
+    {
+        RefreshFileList(selectedPaths);
+        lastPathCount = selectedPaths.size();
+    }
 
-    if (ImGui::BeginTable(m_Name, 6, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg))
+    if (m_AudioEntries.empty())
+    {
+        ImGui::TextDisabled("No audio files selected.");
+        ImGui::End();
+        return;
+    }
+    
+    // Boutons d'action
+    if (ImGui::Button("Auto-Generate UCS Names"))
+    {
+        AutoGenerateUCSNames();
+    }
+    ImGui::SameLine();
+    if (ImGui::Button("Apply All Renames"))
+    {
+        ImGui::OpenPopup("ConfirmRename");
+    }
+    
+    // Popup de confirmation
+    ImVec2 center = ImGui::GetMainViewport()->GetCenter();
+    ImGui::SetNextWindowPos(center, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
+    
+    if (ImGui::BeginPopupModal("ConfirmRename", NULL, ImGuiWindowFlags_AlwaysAutoResize))
+    {
+        // Compter combien de fichiers vont être renommés
+        int validRenameCount = 0;
+        for (const auto& entry : m_AudioEntries)
+        {
+            if (entry->GetUCSNaming().IsValid())
+                validRenameCount++;
+        }
+        
+        ImGui::Text("Are you sure you want to rename %d file(s)?", validRenameCount);
+        ImGui::Spacing();
+        ImGui::TextColored(ImVec4(1.0f, 0.8f, 0.0f, 1.0f), "This action cannot be undone!");
+        ImGui::Spacing();
+        ImGui::Separator();
+        ImGui::Spacing();
+        
+        // Boutons de confirmation
+        if (ImGui::Button("Yes, Rename", ImVec2(120, 0)))
+        {
+            // ApplyAllRenames(); // Commented out to prevent accidental renames during testing
+            ImGui::CloseCurrentPopup();
+        }
+        
+        ImGui::SameLine();
+        
+        if (ImGui::Button("Cancel", ImVec2(120, 0)))
+        {
+            ImGui::CloseCurrentPopup();
+        }
+        
+        ImGui::SetItemDefaultFocus();
+        
+        ImGui::EndPopup();
+    }
+    
+    ImGui::Separator();
+
+    if (ImGui::BeginTable("##MappingTable", 6, 
+        ImGuiTableFlags_Borders | 
+        ImGuiTableFlags_RowBg | 
+        ImGuiTableFlags_ScrollY |
+        ImGuiTableFlags_Resizable))
     {
         ImGui::TableSetupColumn("Filename", ImGuiTableColumnFlags_WidthStretch);
         ImGui::TableSetupColumn("New Name", ImGuiTableColumnFlags_WidthStretch);
-        ImGui::TableSetupColumn("Category", ImGuiTableColumnFlags_WidthStretch);
-        ImGui::TableSetupColumn("Sub-Category", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableSetupColumn("Category", ImGuiTableColumnFlags_WidthFixed, 100.0f);
+        ImGui::TableSetupColumn("Sub-Category", ImGuiTableColumnFlags_WidthFixed, 100.0f);
         ImGui::TableSetupColumn("Description", ImGuiTableColumnFlags_WidthStretch);
-        ImGui::TableSetupColumn("Length", ImGuiTableColumnFlags_WidthStretch);
+        ImGui::TableSetupColumn("Length", ImGuiTableColumnFlags_WidthFixed, 80.0f);
+        ImGui::TableSetupScrollFreeze(0, 1);
         ImGui::TableHeadersRow();
         
-        for (auto& files : ownerLayer->GetPanel<AssetBrowserPanel>()->GetSelectedAudioFiles())
+        for (int i = 0; i < m_AudioEntries.size(); i++)
         {
+            auto& entry = m_AudioEntries[i];
+            
             ImGui::TableNextRow();
             ImGui::TableNextColumn();
-            ImGui::Text(files.filename().string().c_str());
+            
+            ImGuiSelectableFlags flags = ImGuiSelectableFlags_SpanAllColumns | 
+                                        ImGuiSelectableFlags_AllowOverlap;
+            
+            bool isSelected = (m_CurrentlySelectedIndex == i);
+            
+            if (ImGui::Selectable(("##row" + std::to_string(i)).c_str(), 
+                                 isSelected, flags, ImVec2(0, 0)))
+            {
+                m_CurrentlySelectedIndex = i;
+            }
+            
+            ImGui::SameLine();
+            ImGui::Text("%s", entry->GetFilename().c_str());
+            
             ImGui::TableNextColumn();
-            ImGui::Text("New UCS Name Here");
+            // Afficher le preview du nouveau nom
+            if (entry->GetUCSNaming().IsValid())
+                ImGui::TextColored(ImVec4(0.4f, 1.0f, 0.4f, 1.0f), "%s", entry->GetPreviewName().c_str());
+            else
+                ImGui::TextDisabled("Not set");
+            
             ImGui::TableNextColumn();
-            ImGui::Text("UCS Category Here");
+            ImGui::Text("%s", entry->GetUCSNaming().category.c_str());
+            
             ImGui::TableNextColumn();
-            ImGui::Text("UCS Sub-Category Here");
+            ImGui::Text("%s", entry->GetUCSNaming().subCategory.c_str());
+            
             ImGui::TableNextColumn();
-            ImGui::Text("UCS Description Here");
+            ImGui::Text("%s", entry->GetUCSNaming().description.c_str());
+            
             ImGui::TableNextColumn();
-            ImGui::Text("File Length Here");
+            float duration = entry->GetMetadata().length;
+            int minutes = (int)duration / 60;
+            int seconds = (int)duration % 60;
+            ImGui::Text("%02d:%02d", minutes, seconds);
         }
         
         ImGui::EndTable();
     }
-
-    
-
-    
     
     ImGui::End();
+}
+
+std::shared_ptr<AudioFileEntry> MappingPreviewPanel::GetCurrentlySelectedEntry() const
+{
+    if (m_CurrentlySelectedIndex >= 0 && m_CurrentlySelectedIndex < m_AudioEntries.size())
+        return m_AudioEntries[m_CurrentlySelectedIndex];
+    return nullptr;
+}
+
+void MappingPreviewPanel::ApplyAllRenames()
+{
+    for (auto& entry : m_AudioEntries)
+    {
+        if (entry->GetUCSNaming().IsValid())
+        {
+            entry->ApplyRename();
+        }
+    }
+}
+
+void MappingPreviewPanel::AutoGenerateUCSNames()
+{
+    // TODO: Appeler ta future database/AI pour générer les noms UCS
+    for (auto& entry : m_AudioEntries)
+    {
+        // Placeholder
+        entry->SetUCSCatID("FOLYFeet");
+        entry->SetUCSCategory("Foley");
+        entry->SetUCSSubCategory("Feet");
+        entry->SetUCSDescription("Feet on heavy surface");
+        entry->SetUCSName("NewName_" + entry->GetFilename());
+    }
 }
