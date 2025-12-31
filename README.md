@@ -1,6 +1,6 @@
 # UCS Renamer
 
-UCS Renamer is an audio tool for quickly and accurately renaming audio files according to the UCS naming convention ([https://universalcategorysystem.com]Universal Category System).
+UCS Renamer is an audio tool for quickly and accurately renaming audio files according to the UCS naming convention ([Universal Category System](https://universalcategorysystem.com)).
 This project is open-source and could be extensible to any type of database-based renaming like UCS.
 
 ## Build
@@ -17,8 +17,8 @@ cmake ..
 - OpenGL
 - Glad
 - GLM 
-- GLFW 3 *(my own fork)*
-- Dear ImGUI - docking *(my own fork)*
+- GLFW 3 *([my own fork](https://github.com/Enigma-IX/imgui))*
+- Dear ImGUI - docking *([my own fork](https://github.com/Enigma-IX/glf))*
 
 # Features :
 
