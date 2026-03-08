@@ -20,7 +20,7 @@ add_compile_definitions(
     GLFW_INCLUDE_NONE
 )
 
-target_link_libraries(App Core imgui)
+target_link_libraries(App Core imgui pybind11::embed)
 
 target_include_directories(App PRIVATE Source)
 

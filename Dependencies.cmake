@@ -86,3 +86,16 @@ if(NOT imgui_POPULATED)
     target_link_libraries(imgui PUBLIC glfw glad)
 endif()
 set_target_properties(imgui PROPERTIES FOLDER "Dependencies")
+
+# pybind11
+FetchContent_Declare(
+    pybind11
+    DOWNLOAD_EXTRACT_TIMESTAMP OFF
+    URL https://github.com/pybind/pybind11/archive/refs/tags/v3.0.2.zip
+)
+FetchContent_GetProperties(pybind11)
+if (NOT pybind11_POPULATED)
+    set(FETCHCONTENT_QUIET NO)
+    FetchContent_MakeAvailable(pybind11)
+endif()
+set_target_properties(pybind11::pybind11 PROPERTIES FOLDER "Dependencies")

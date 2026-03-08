@@ -50,4 +50,5 @@ private:
 	std::vector<std::unique_ptr<ImGuiPanel>> m_Panels;
 
 	friend class ImGuiPanel;
+	
 };

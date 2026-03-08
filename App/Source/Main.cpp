@@ -12,4 +12,5 @@ int main()
 	Core::Application application(appSpec);
 	application.PushLayer<ImGuiLayer>();
 	application.Run();
+	application.PopLayer<ImGuiLayer>();
 }
