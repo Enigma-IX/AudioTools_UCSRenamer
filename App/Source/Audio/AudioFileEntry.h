@@ -37,7 +37,7 @@ struct UCSNaming
     std::string catID;    
     std::string description;
     
-    bool IsValid() const { return !newName.empty(); }
+    bool IsValid() const { return !catID.empty() && !newName.empty(); }
 };
 
 class AudioFileEntry

@@ -45,16 +45,18 @@ std::string AudioFileEntry::GetPreviewName() const
     if (!m_UCSNaming.IsValid())
         return m_Filename;
 
-    auto artist = m_Metadata.originator.empty() ? "" : m_Metadata.originator + "_";
-    auto library = m_Metadata.library.empty() ? "" : m_Metadata.library;
+    // Format UCS: CatID_NewName or CatID_NewName_Artist_Library
+    std::string preview = m_UCSNaming.catID + "_" + m_UCSNaming.newName;
+    if (!m_Metadata.originator.empty())
+        preview += "_" + m_Metadata.originator;
+    if (!m_Metadata.library.empty())
+        preview += "_" + m_Metadata.library;
 
-    // Format UCS: CatID_NewName_(artist)_(library).ext
-    std::string preview = m_UCSNaming.catID + "_" +
-                         m_UCSNaming.newName +
-                         artist +
-                         library +
-                         m_Path.extension().string();
-    
+    std::string ext = m_Path.has_extension() ? m_Path.extension().string() : ".wav";
+    if (!ext.empty() && ext[0] != '.')
+        ext = "." + ext;
+    preview += ext;
+
     return preview;
 }
 

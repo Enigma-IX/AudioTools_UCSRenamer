@@ -86,3 +86,25 @@ if(NOT imgui_POPULATED)
     target_link_libraries(imgui PUBLIC glfw glad)
 endif()
 set_target_properties(imgui PROPERTIES FOLDER "Dependencies")
+
+# llama.cpp - enable with -DUCS_USE_LLAMA=ON (default ON for real embeddings)
+option(UCS_USE_LLAMA "Enable llama.cpp for embedding (all-MiniLM) and SLM (SmolLM2)" ON)
+if(UCS_USE_LLAMA)
+    set(LLAMA_BUILD_TESTS OFF CACHE BOOL "")
+    set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "")
+    set(LLAMA_BUILD_EXAMPLES OFF CACHE BOOL "")
+    set(LLAMA_BUILD_SERVER OFF CACHE BOOL "")
+    set(LLAMA_BUILD_COMMON OFF CACHE BOOL "")
+    FetchContent_Declare(
+        llama
+        GIT_REPOSITORY https://github.com/ggml-org/llama.cpp
+        GIT_TAG        b6820
+    )
+    FetchContent_GetProperties(llama)
+    if(NOT llama_POPULATED)
+        set(FETCHCONTENT_QUIET NO)
+        FetchContent_Populate(llama)
+        add_subdirectory(${llama_SOURCE_DIR} ${llama_BINARY_DIR})
+    endif()
+    set_target_properties(llama PROPERTIES FOLDER "Dependencies")
+endif()

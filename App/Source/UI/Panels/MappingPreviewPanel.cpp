@@ -1,9 +1,25 @@
 #include "MappingPreviewPanel.h"
 
 #include <imgui.h>
+#include <filesystem>
 
 #include "AssetBrowserPanel.h"
 #include "ImGuiLayer.h"
+
+static std::string GetClassifierDataDir() {
+    std::filesystem::path base = std::filesystem::current_path();
+    std::vector<std::filesystem::path> candidates = {
+        base / "Classifier" / "Data",
+        base / ".." / "Classifier" / "Data",
+        base / ".." / ".." / "Classifier" / "Data",
+        base / ".." / ".." / ".." / "Classifier" / "Data",
+    };
+    for (const auto& p : candidates) {
+        std::filesystem::path can = std::filesystem::absolute(p).lexically_normal();
+        if (std::filesystem::exists(can)) return can.string();
+    }
+    return (base / ".." / "Classifier" / "Data").lexically_normal().string();
+}
 
 void MappingPreviewPanel::RefreshFileList(const std::vector<std::filesystem::path>& paths)
 {
@@ -43,7 +59,14 @@ void MappingPreviewPanel::OnRender()
         return;
     }
     
-    // Boutons d'action
+    // Classifier version selector: V1, V2, or V3
+    const char* modeNames[] = { "V1 (Embedding)", "V2 (SLM)", "V3 (Hybrid)" };
+    int modeInt = static_cast<int>(m_ClassifierMode);
+    if (ImGui::Combo("Classifier version", &modeInt, modeNames, 3))
+    {
+        m_ClassifierMode = static_cast<ClassifierMode>(modeInt);
+    }
+    ImGui::SameLine();
     if (ImGui::Button("Auto-Generate UCS Names"))
     {
         AutoGenerateUCSNames();
@@ -78,7 +101,7 @@ void MappingPreviewPanel::OnRender()
         // Boutons de confirmation
         if (ImGui::Button("Yes, Rename", ImVec2(120, 0)))
         {
-            // ApplyAllRenames(); // Commented out to prevent accidental renames during testing
+            ApplyAllRenames();
             ImGui::CloseCurrentPopup();
         }
         
@@ -181,14 +204,29 @@ void MappingPreviewPanel::ApplyAllRenames()
 
 void MappingPreviewPanel::AutoGenerateUCSNames()
 {
-    // TODO: Appeler ta future database/AI pour générer les noms UCS
+    if (!m_Classifier)
+    {
+        std::string dataDir = GetClassifierDataDir();
+        ClassifierConfig config;
+        config.catalogPath = dataDir + "/UCS v8.2.1 - UCS v8.2.1.csv";
+        config.embeddingIndexPath = dataDir + "/ucs_embeddings.bin";
+        config.embeddingModelPath = dataDir + "/all-MiniLM-L6-v2-Q8_0.gguf";
+        config.slmModelPath = dataDir + "/SmolLM2-135M-Instruct-Q5_K_M.gguf";
+        m_Classifier = std::make_unique<UcsClassifier>(config);
+    }
+
     for (auto& entry : m_AudioEntries)
     {
-        // Placeholder
-        entry->SetUCSCatID("FOLYFeet");
-        entry->SetUCSCategory("Foley");
-        entry->SetUCSSubCategory("Feet");
-        entry->SetUCSDescription("Feet on heavy surface");
-        entry->SetUCSName("NewName_" + entry->GetFilename());
+        auto result = m_Classifier->Classify(entry->GetFilename(), m_ClassifierMode);
+        entry->SetUCSCatID(result.cat_id);
+        entry->SetUCSName(result.formatted_name);
+
+        std::string category, subCategory, explanation;
+        if (m_Classifier->GetCategoryInfo(result.cat_id, category, subCategory, explanation))
+        {
+            entry->SetUCSCategory(category);
+            entry->SetUCSSubCategory(subCategory);
+            entry->SetUCSDescription(explanation);
+        }
     }
 }

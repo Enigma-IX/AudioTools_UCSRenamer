@@ -13,6 +13,27 @@ cmake ..
 ```
 *from that directory. This will generate relevant project files which you can then use to build and run.*
 
+### Embeddings réels (all-MiniLM)
+
+Pour utiliser des embeddings réels au lieu des pseudo-embeddings (hash-based) :
+
+1. Configurer avec : `cmake -DUCS_USE_LLAMA=ON ..`
+2. Télécharger le modèle **all-MiniLM-L6-v2** en GGUF (ex. [LLukas22/all-MiniLM-L6-v2-GGUF](https://huggingface.co/LLukas22/all-MiniLM-L6-v2-GGUF), Q8_0 ~25 MB)
+3. Placer le fichier `all-MiniLM-L6-v2-Q8_0.gguf` dans `Classifier/Data/`
+4. Reconstruire l’index : `classifier_cli --build-index "dummy.wav"` (optionnel si l’index existe déjà ; sans modèle, l’index utilise des embeddings hash)
+
+L’application et le CLI chargeront automatiquement le modèle s’il est présent dans `Classifier/Data/`.
+
+### SmolLM reranker (V2/V3)
+
+Pour utiliser le reranker SLM dans les modes V2 et V3 :
+
+1. Nécessite `cmake -DUCS_USE_LLAMA=ON ..`
+2. Télécharger **SmolLM2-135M-Instruct** en GGUF (ex. [mradermacher/SmolLM2-135M-Instruct-GGUF](https://huggingface.co/mradermacher/SmolLM2-135M-Instruct-GGUF), Q4_K_M ~90 MB)
+3. Placer `SmolLM2-135M-Instruct-Q5_K_M.gguf` (ou Q4_K_M, Q6_K, etc.) dans `Classifier/Data/`
+
+Sans modèle SLM, V2 et V3 utilisent un repli vers la récupération top-1 + heuristique.
+
 ## Dependencies
 - OpenGL
 - Glad

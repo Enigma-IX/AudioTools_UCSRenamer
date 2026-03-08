@@ -20,9 +20,9 @@ add_compile_definitions(
     GLFW_INCLUDE_NONE
 )
 
-target_link_libraries(App Core imgui)
+target_link_libraries(App Core imgui Classifier)
 
-target_include_directories(App PRIVATE Source)
+target_include_directories(App PRIVATE Source ${CMAKE_SOURCE_DIR}/Classifier/Include)
 
 # Set working directory for VS debugger
 set_target_properties(App PROPERTIES

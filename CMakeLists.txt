@@ -12,4 +12,6 @@ include(Dependencies.cmake)
 
 # Projects
 add_subdirectory(Core)
+add_subdirectory(Classifier)
+add_subdirectory(classifier_cli)
 add_subdirectory(App)

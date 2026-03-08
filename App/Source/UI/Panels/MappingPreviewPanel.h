@@ -1,6 +1,8 @@
 #pragma once
+#include <memory>
 #include "ImGuiPanel.h"
 #include "Audio/AudioFileEntry.h"
+#include "UcsClassifier.h"
 
 class MappingPreviewPanel : public ImGuiPanel
 {
@@ -16,12 +18,13 @@ public:
     std::shared_ptr<AudioFileEntry> GetCurrentlySelectedEntry() const;
     const std::vector<std::shared_ptr<AudioFileEntry>>& GetAllEntries() const { return m_AudioEntries; }
     
-    // Bulk operations
-    void ApplyAllRenames(); // TO DO : Dans RenameSettingsPanel
-    void AutoGenerateUCSNames(); // TO DO : Via ta future database
+    void ApplyAllRenames();
+    void AutoGenerateUCSNames();
 
 private:
     std::vector<std::shared_ptr<AudioFileEntry>> m_AudioEntries;
     int m_CurrentlySelectedIndex = -1;
+    ClassifierMode m_ClassifierMode = ClassifierMode::V3_Hybrid;
+    std::unique_ptr<UcsClassifier> m_Classifier;
 
 };
