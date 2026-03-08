@@ -211,7 +211,7 @@ void MappingPreviewPanel::AutoGenerateUCSNames()
         config.catalogPath = dataDir + "/UCS v8.2.1 - UCS v8.2.1.csv";
         config.embeddingIndexPath = dataDir + "/ucs_embeddings.bin";
         config.embeddingModelPath = dataDir + "/all-MiniLM-L6-v2-Q8_0.gguf";
-        config.slmModelPath = dataDir + "/SmolLM2-135M-Instruct-Q5_K_M.gguf";
+        config.slmModelPath = dataDir + "/SmolLM2-135M-Instruct-Q4_K_S.gguf";
         m_Classifier = std::make_unique<UcsClassifier>(config);
     }
 

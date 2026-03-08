@@ -30,7 +30,7 @@ Pour utiliser le reranker SLM dans les modes V2 et V3 :
 
 1. Nécessite `cmake -DUCS_USE_LLAMA=ON ..`
 2. Télécharger **SmolLM2-135M-Instruct** en GGUF (ex. [mradermacher/SmolLM2-135M-Instruct-GGUF](https://huggingface.co/mradermacher/SmolLM2-135M-Instruct-GGUF), Q4_K_M ~90 MB)
-3. Placer `SmolLM2-135M-Instruct-Q5_K_M.gguf` (ou Q4_K_M, Q6_K, etc.) dans `Classifier/Data/`
+3. Placer `SmolLM2-135M-Instruct-Q4_K_S.gguf` (ou Q4_K_M, Q5_K_M, Q6_K, etc.) dans `Classifier/Data/`
 
 Sans modèle SLM, V2 et V3 utilisent un repli vers la récupération top-1 + heuristique.
 

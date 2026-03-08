@@ -79,7 +79,7 @@ int main(int argc, char* argv[]) {
         ? (dataDir + "/all-MiniLM-L6-v2-Q8_0.gguf")
         : embeddingModelPath;
     config.slmModelPath = slmModelPath.empty()
-        ? (dataDir + "/SmolLM2-135M-Instruct-Q5_K_M.gguf")
+        ? (dataDir + "/SmolLM2-135M-Instruct-Q4_K_S.gguf")
         : slmModelPath;
 
     ClassifierMode mode = ClassifierMode::V3_Hybrid;
