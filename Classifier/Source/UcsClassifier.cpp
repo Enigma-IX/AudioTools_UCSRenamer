@@ -111,7 +111,13 @@ LlmResult UcsClassifier::ClassifyV3(const std::string& rawFilename) {
     std::string norm = FilenameNormalizer::Normalize(rawFilename);
 
     auto candidates = idx->FindTopK(norm, 15);
-    auto opt = reranker->RankFromCandidates(norm, candidates);
+    
+    std::vector<SmolLmReranker::Candidate> slmCandidates;
+    slmCandidates.reserve(candidates.size());
+    for (const auto& c : candidates) {
+        slmCandidates.push_back({c.catId, c.label});
+    }
+    auto opt = reranker->RankFromCandidates(norm, slmCandidates);
 
     if (opt && opt->IsValid()) return *opt;
 

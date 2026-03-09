@@ -2,6 +2,7 @@
 
 #include <imgui.h>
 #include <filesystem>
+#include <LlmOutputParser.h>
 
 #include "AssetBrowserPanel.h"
 #include "ImGuiLayer.h"
@@ -217,7 +218,7 @@ void MappingPreviewPanel::AutoGenerateUCSNames()
 
     for (auto& entry : m_AudioEntries)
     {
-        auto result = m_Classifier->Classify(entry->GetFilename(), m_ClassifierMode);
+        LlmResult result = m_Classifier->Classify(entry->GetFilename(), m_ClassifierMode);
         entry->SetUCSCatID(result.cat_id);
         entry->SetUCSName(result.formatted_name);
 

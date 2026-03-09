@@ -98,13 +98,13 @@ if(UCS_USE_LLAMA)
     FetchContent_Declare(
         llama
         GIT_REPOSITORY https://github.com/ggml-org/llama.cpp
-        GIT_TAG        b6820
+        GIT_TAG        b8234
     )
-    FetchContent_GetProperties(llama)
-    if(NOT llama_POPULATED)
-        set(FETCHCONTENT_QUIET NO)
-        FetchContent_Populate(llama)
-        add_subdirectory(${llama_SOURCE_DIR} ${llama_BINARY_DIR})
+    set(FETCHCONTENT_QUIET NO)
+    FetchContent_MakeAvailable(llama)
+    # MSVC: disable C++20 char8_t so u8"" yields const char* (fixes llama-chat.cpp)
+    if(MSVC AND TARGET llama)
+        target_compile_options(llama PRIVATE /Zc:char8_t-)
     endif()
     set_target_properties(llama PROPERTIES FOLDER "Dependencies")
 endif()

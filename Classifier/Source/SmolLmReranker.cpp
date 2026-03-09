@@ -83,8 +83,8 @@ bool SmolLmReranker::Load(const std::string& modelPath) {
 
     llama_context_params cparams = llama_context_default_params();
     cparams.embeddings = false;
-    cparams.n_ctx = 2048;
-    cparams.n_batch = 512;
+    cparams.n_ctx = 4096;
+    cparams.n_batch = 2048;
 
     llama_context* ctx = llama_init_from_model(model, cparams);
     if (!ctx) {
@@ -138,8 +138,8 @@ std::optional<LlmResult> SmolLmReranker::RunInference(const std::string& prompt)
     const llama_vocab* vocab = llama_model_get_vocab(model);
     if (!vocab) return std::nullopt;
 
-    const int n_vocab = llama_model_n_vocab(model);
-    const int n_ctx = llama_context_n_ctx(ctx);
+    const int n_vocab = llama_vocab_n_tokens(vocab);
+    const int n_ctx = llama_n_ctx(ctx);
     const llama_token eos_token = llama_token_eos(vocab);
 
     std::vector<llama_token> tokens(std::min(512, n_ctx - 64));
@@ -196,7 +196,7 @@ std::optional<LlmResult> SmolLmReranker::RunInference(const std::string& prompt)
         if (next == eos_token) break;
 
         char buf[64];
-        int len = llama_token_to_piece(vocab, next, buf, sizeof(buf), false);
+        int len = llama_token_to_piece(vocab, next, buf, (int32_t)sizeof(buf), 0, false);
         if (len > 0 && len < (int)sizeof(buf)) {
             buf[len] = '\0';
             output += buf;

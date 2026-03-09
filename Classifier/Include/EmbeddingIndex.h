@@ -32,7 +32,7 @@ public:
 private:
     bool EmbedText(const std::string& text, float* out);
     float CosineSimilarity(const float* a, const float* b, size_t dim);
-    void UnloadEmbeddingModel();
+    bool UnloadEmbeddingModel();
 
     void* m_Model = nullptr;
     void* m_Context = nullptr;

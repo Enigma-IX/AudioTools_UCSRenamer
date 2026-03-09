@@ -109,7 +109,7 @@ bool EmbeddingIndex::BuildFromCsv(const std::string& csvPath, const std::string&
 
 #ifdef UCS_USE_LLAMA
     bool useRealEmbedding = !embeddingModelPath.empty() && LoadEmbeddingModel(embeddingModelPath);
-    llama_vocab* vocab = useRealEmbedding ? llama_model_get_vocab((llama_model*)m_Model) : nullptr;
+    const struct llama_vocab* vocab = useRealEmbedding ? llama_model_get_vocab((llama_model*)m_Model) : nullptr;
 #endif
 
     std::ofstream file(outputPath, std::ios::binary);
@@ -165,7 +165,7 @@ bool EmbeddingIndex::BuildFromCsv(const std::string& csvPath, const std::string&
 bool EmbeddingIndex::EmbedText(const std::string& text, float* out) {
 #ifdef UCS_USE_LLAMA
     if (m_EmbeddingModelLoaded && m_Model && m_Context) {
-        llama_vocab* vocab = llama_model_get_vocab((llama_model*)m_Model);
+        const llama_vocab* vocab = llama_model_get_vocab((llama_model*)m_Model);
         return llama_embed_text((llama_model*)m_Model, (llama_context*)m_Context,
                                vocab, text.c_str(), out, (int)EMBEDDING_DIM);
     }
